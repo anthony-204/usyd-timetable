@@ -1,4 +1,4 @@
-import { Check, Copy, Link, Trash2 } from 'lucide-react';
+import { Check, Copy, Info, Keyboard, Link, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { ics, save } from './calendar';
@@ -444,12 +444,16 @@ const toggles: Partial<Record<keyof Settings, string>> = {
   fit: 'Fit visible hours',
 };
 export function Preferences({
+  about,
+  shortcuts,
   prefs,
   change,
   close,
 }: {
   prefs: Settings;
   change: (p: Settings) => void;
+  about: () => void;
+  shortcuts: () => void;
   close: () => void;
 }) {
   return (
@@ -477,6 +481,16 @@ export function Preferences({
         </select>
       </label>
       <p>New units use this palette. Change individual colours in the unit menu.</p>
+      <div className="settings-links">
+        <Button onClick={shortcuts}>
+          <Keyboard />
+          Keyboard shortcuts
+        </Button>
+        <Button onClick={about}>
+          <Info />
+          About Weekline
+        </Button>
+      </div>
     </Modal>
   );
 }

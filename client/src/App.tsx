@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 
+import { About } from './About';
 import { picture } from './calendar';
 import { sharedEvent } from './eventLinks';
 import { Actions, AutoForm, blankEvent, CalendarForm, EventForm, Options, Preferences } from './Forms';
@@ -52,13 +53,14 @@ import {
   termName,
   type Unit,
 } from './model';
+import { Shortcuts } from './Shortcuts';
 import { Button, Colours, Icon, Item, Line, Menu, Modal, Tooltips } from './ui';
 import { Units } from './Units';
 import { usePlanner } from './usePlanner';
 
 type Panel =
   | 'settings'
-  | 'help'
+  | 'shortcuts'
   | 'auto'
   | 'event'
   | 'options'
@@ -72,7 +74,9 @@ type Panel =
   | 'invalid'
   | 'context'
   | 'reset';
-const source = 'https://github.com/anthony-204/usyd-timetable';
+function onAboutPage() {
+  return /^\/about\/?$/.test(location.pathname);
+}
 function useNarrow(width: number) {
   const query = '(max-width: ' + width + 'px)';
   const [small, set] = useState(() => window.matchMedia?.(query).matches ?? false);
@@ -85,6 +89,7 @@ function useNarrow(width: number) {
   return small;
 }
 export default function App() {
+  const [about, setAbout] = useState(onAboutPage);
   const store = usePlanner();
   const { plan, prefs, book, term, commit, setPrefs, update } = store;
   const phone = useNarrow(660),
@@ -248,8 +253,26 @@ export default function App() {
   }
   function search() {
     if (tablet) open('units');
+    else collapse(false);
     setTimeout(() => document.getElementById('search')?.focus(), 50);
   }
+  function navigate(toAbout: boolean) {
+    close();
+    window.history.pushState(null, '', toAbout ? '/about' : '/');
+    setAbout(toAbout);
+  }
+  useEffect(() => {
+    function sync() {
+      show(undefined);
+      setAbout(onAboutPage());
+    }
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  useEffect(() => {
+    document.title = about ? 'About Weekline · USYD timetable planner' : 'Weekline · USYD timetable planner';
+    if (about) document.querySelector<HTMLElement>('.about-page h1')?.focus();
+  }, [about]);
   useEffect(() => {
     if (!notice) return;
     const timeout = setTimeout(() => say(''), 3400);
@@ -257,7 +280,8 @@ export default function App() {
   }, [notice]);
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
-      if (panel || e.defaultPrevented || document.querySelector('[role=menu]')) return;
+      if (about || panel || e.isComposing || e.altKey || e.defaultPrevented || document.querySelector('[role=menu]'))
+        return;
       if (e.key === 'Escape') {
         setFocus(undefined);
         return;
@@ -265,12 +289,12 @@ export default function App() {
       if ((e.target as HTMLElement).closest?.('input,select,textarea,[contenteditable]')) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
-      if (key === '/' || (mod && key === 'k')) search();
-      else if (mod && ['y', 'z'].includes(key)) travel(key === 'y' || e.shiftKey);
-      else if (mod && key === 'enter') create();
-      else if (mod && key === 'd') open(book.plans.length > 1 ? 'reset' : 'clear');
+      if (!mod && key === '/') search();
+      else if (!mod && key === '?') show('shortcuts');
+      else if (mod && key === 'z') travel(e.shiftKey);
+      else if (e.ctrlKey && !e.metaKey && !e.shiftKey && key === 'y') travel(true);
+      else if (mod && !e.shiftKey && key === 'enter') create();
       else if (mod && key === 'x' && e.shiftKey && !primary) open('delete');
-      else if (key === '?') open('help');
       else return;
       e.preventDefault();
     }
@@ -291,7 +315,9 @@ export default function App() {
         setColour(u.code);
         open('colour');
       }}
-      help={() => open('help')}
+      about={() => navigate(true)}
+      shortcuts={() => show('shortcuts')}
+      empty={!plan.events.length && !plan.units.length}
       refresh={store.refresh}
       drag={(e, f) => startDrag(e, { focus: f })}
       endDrag={endDrag}
@@ -356,7 +382,15 @@ export default function App() {
   const daysShown = days.filter((_, i) => i < 5 || items.some((b) => b.day === i) || day === i);
   return (
     <Tooltips delayDuration={450}>
-      <div className={'app ' + (sidebar ? 'with-side' : '')}>
+      {about && (
+        <About
+          back={() => navigate(false)}
+          term={term}
+          dark={prefs.dark}
+          toggle={() => setPrefs({ ...prefs, dark: !prefs.dark })}
+        />
+      )}
+      <div hidden={about} className={'app ' + (sidebar ? 'with-side' : '')}>
         <header>
           <div className="brand">
             <img src="/mark.svg" width="28" height="28" alt="" />
@@ -421,7 +455,7 @@ export default function App() {
             <Settings2 />
           </Icon>
           {!sidebar && !phone && (
-            <Icon label="Help" onClick={() => open('help')}>
+            <Icon label="About Weekline" onClick={() => navigate(true)}>
               <CircleHelp />
             </Icon>
           )}
@@ -588,6 +622,15 @@ export default function App() {
                 </Button>
               </div>
             )}
+            {!sidebar && !plan.events.length && !plan.units.length && (
+              <div className="start-row">
+                <strong>Build your timetable</strong>
+                <Button variant="outline" onClick={search}>
+                  <Search />
+                  Search units
+                </Button>
+              </div>
+            )}
             {(!store.saved || alert) && (
               <div className="notice" role="alert">
                 {!store.saved
@@ -741,7 +784,15 @@ export default function App() {
         {panel === 'options' && focus && selected && (
           <Options plan={plan} prefs={prefs} focus={focus} close={cancel} pick={pick} />
         )}
-        {panel === 'settings' && <Preferences prefs={prefs} change={setPrefs} close={close} />}
+        {panel === 'settings' && (
+          <Preferences
+            about={() => navigate(true)}
+            shortcuts={() => show('shortcuts')}
+            prefs={prefs}
+            change={setPrefs}
+            close={close}
+          />
+        )}
         {panel === 'calendar' && <CalendarForm plan={plan} prefs={prefs} close={close} />}
         {panel === 'colour' && colourUnit && (
           <Modal title={colour + ' colour'} close={close}>
@@ -828,52 +879,7 @@ export default function App() {
             </form>
           </Modal>
         )}
-        {panel === 'help' && (
-          <Modal title="About Weekline" close={close}>
-            <p>
-              Weekline is an unofficial planner for University of Sydney students. Planning does not enrol you or
-              reserve a place. Confirm all times in{' '}
-              <a
-                href={
-                  'https://timetable.sydney.edu.au/' +
-                  (Number(term.slice(-4)) % 2 ? 'odd' : 'even') +
-                  '/timetable/#subjects'
-                }
-                target="_blank"
-                rel="noreferrer"
-              >
-                Sydney Timetable
-              </a>
-              .
-            </p>
-            <h3>Planning your week</h3>
-            <p>
-              Search for a unit and select a group or class to see other times. Pick a dashed option or drag the class
-              to it. Select Options to see rooms and dates. Times and availability can change.
-            </p>
-            <h3>Keyboard shortcuts</h3>
-            <p>
-              Use / to search, Escape to cancel and ? for help. With Ctrl or ⌘, press Z to undo, Shift Z to redo, Enter
-              for a new plan, D to clear or Shift X to delete a secondary plan.
-            </p>
-            <h3>Privacy</h3>
-            <p>
-              Plans are saved in this browser. Searches go to Sydney Timetable via the timetable proxy. Auto-timetable
-              can send anonymous timing constraints to the solver. Event links contain the event details.
-            </p>
-            <h3>Changelog · January 2027</h3>
-            <p>New unit sidebar, day view, linked class options and date-aware exports.</p>
-            <p>
-              This product includes software developed by DevSoc UNSW. Adapted from{' '}
-              <a href="https://github.com/devsoc-unsw/notangles">Notangles</a>.{' '}
-              <a href="/LICENSE">Licence and extension</a> · <a href="/AGPL-3.0.txt">AGPL v3</a> ·{' '}
-              <a href="/NOTICE.md">Credits</a> · <a href="/third-party.txt">Third-party licences</a>
-            </p>
-            <p>
-              <a href={source}>Source code</a> · <a href={source + '/issues'}>Send feedback</a>
-            </p>
-          </Modal>
-        )}
+        {panel === 'shortcuts' && <Shortcuts close={close} />}
       </div>
     </Tooltips>
   );

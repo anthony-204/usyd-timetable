@@ -542,6 +542,96 @@ button.choice:hover {
     height: 23px;
   }
 }
+.settings-links {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.shortcuts {
+  margin: 0;
+}
+.shortcuts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.shortcuts > div + div {
+  border-top: 1px solid var(--line);
+}
+.shortcuts dd {
+  margin: 0;
+  display: flex;
+  gap: 4px;
+}
+.shortcuts kbd {
+  min-width: 24px;
+  text-align: center;
+  color: var(--ink);
+  padding: 3px 6px;
+  border: 1px solid var(--field);
+  border-bottom-width: 2px;
+}
+.btn,
+.group,
+.unit-name,
+.day-picker button,
+.menu [role='menuitem'],
+.choice,
+.search,
+.block {
+  transition:
+    background-color 140ms,
+    color 140ms,
+    border-color 140ms,
+    box-shadow 140ms;
+}
+.btn:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+.block:focus-visible,
+.group:focus-visible,
+.choice:focus-visible {
+  outline-offset: -2px;
+}
+.menu,
+.results,
+.tip {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, top);
+  animation: appear 140ms ease-out;
+}
+.overlay,
+.dialog,
+.toast {
+  animation: fade 150ms ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.99);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (pointer: coarse) {
+  .group,
+  .unit-name,
+  .unit-top .icon,
+  .results button,
+  .menu [role='menuitem'] {
+    min-height: 42px;
+  }
+  .empty kbd,
+  .search kbd {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,

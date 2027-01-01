@@ -6,7 +6,8 @@ import {
   Circle,
   CircleCheck,
   Ellipsis,
-  HelpCircle,
+  Info,
+  Keyboard,
   LoaderCircle,
   Palette,
   RefreshCw,
@@ -147,18 +148,11 @@ export function SearchUnits({ term, units, add }: { term: string; units: Unit[];
 function Empty() {
   return (
     <div className="empty">
-      <svg width="104" height="80" viewBox="0 0 104 80" fill="none" aria-hidden="true">
-        <g stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round">
-          <path d="M18 47 49 31q3-2 7 0l30 16q4 2 0 5L55 69q-3 2-7 0L18 53q-5-3 0-6Z" fill="var(--base)" />
-          <path d="M18 37 49 21q3-2 7 0l30 16q4 2 0 5L55 59q-3 2-7 0L18 43q-5-3 0-6Z" fill="var(--hint)" />
-          <path d="M18 27 49 11q3-2 7 0l30 16q4 2 0 5L55 49q-3 2-7 0L18 33q-5-3 0-6Z" fill="var(--base)" />
-          <path d="m27 23 36 20m-26-25 36 20m-26-25 36 20M27 38l35-19M39 44l35-19" opacity=".45" />
-          <path d="m30 27 9-5 6 3-9 5zm15 8 18-10 6 3-18 10z" fill="var(--action)" stroke="var(--action)" />
-          <path d="M12 11v8m-4-4h8m70 42v9m-4.5-4.5h9M86 7v6m-3-3h6" strokeLinecap="round" />
-        </g>
-      </svg>
-      <strong>Add your first unit</strong>
-      <p>Search by unit code or name to start building your timetable.</p>
+      <strong>Build your timetable</strong>
+      <p>Search by unit code or name to get started.</p>
+      <Button variant="outline" onClick={() => document.getElementById('search')?.focus()}>
+        <Search /> Search units <kbd>/</kbd>
+      </Button>
     </div>
   );
 }
@@ -171,7 +165,9 @@ type Props = {
   update: (units: Unit[]) => void;
   preview: (f: Focus) => void;
   colour: (u: Unit) => void;
-  help: () => void;
+  about: () => void;
+  shortcuts: () => void;
+  empty: boolean;
   refresh: () => void;
   drag: (e: DragEvent, f: Focus) => void;
   endDrag: () => void;
@@ -185,7 +181,9 @@ export function Units({
   update,
   preview,
   colour,
-  help,
+  about,
+  shortcuts,
+  empty,
   refresh,
   drag,
   endDrag,
@@ -200,7 +198,7 @@ export function Units({
         {!!remaining && <small>{remaining} to choose</small>}
       </div>
       <div className="unit-list">
-        {!units.length && <Empty />}
+        {empty && <Empty />}
         {units.map((u) => {
           const groups = visibleGroups(u, prefs);
           const expanded = !closed.includes(u.code);
@@ -281,10 +279,16 @@ export function Units({
         })}
       </div>
       <div className="side-bottom">
-        <Button onClick={help}>
-          <HelpCircle />
-          Help & feedback
-        </Button>
+        <div className="row">
+          <Button onClick={about}>
+            <Info />
+            About Weekline
+          </Button>
+          <span className="space" />
+          <Icon label="Keyboard shortcuts" onClick={shortcuts}>
+            <Keyboard />
+          </Icon>
+        </div>
         <a href="https://github.com/devsoc-unsw/notangles" target="_blank" rel="noreferrer">
           This product includes software developed by DevSoc UNSW.
         </a>

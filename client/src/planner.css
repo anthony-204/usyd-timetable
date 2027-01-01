@@ -6,7 +6,7 @@
   --hover: #eef1f5;
   --ink: #1b2130;
   --text: #454e60;
-  --muted: #697384;
+  --muted: #606b7c;
   --faint: #8c95a3;
   --border: #e4e7ed;
   --line: #e7eaf0;
@@ -533,22 +533,31 @@ kbd,
   padding: 1px 4px 6px;
 }
 .empty {
-  text-align: center;
-  padding: 36px 16px 12px;
+  padding: 24px 10px;
   border-top: 1px solid var(--border);
 }
-.empty svg {
-  color: color-mix(in srgb, var(--blue) 50%, var(--border));
-  margin: 0 auto 14px;
-}
 .empty strong {
-  font-size: 14px;
-  letter-spacing: -0.015em;
+  font-size: 15px;
+  letter-spacing: -0.025em;
 }
 .empty p {
-  font-size: 12px;
-  margin: 5px auto;
-  max-width: 194px;
+  max-width: 190px;
+  margin: 5px 0 16px;
+}
+.empty kbd {
+  margin-left: 8px;
+}
+.start-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  color: var(--ink);
+  background: var(--side);
+  border-bottom: 1px solid var(--border);
+}
+.app[hidden] {
+  display: none;
 }
 main {
   min-width: 0;
