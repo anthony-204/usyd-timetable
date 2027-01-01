@@ -21,7 +21,17 @@ import { active, days, type Focus, pretty, type Settings, time, type Unit, visib
 import { search, unitsFor } from './sydney';
 import { Button, Icon, Item, Menu } from './ui';
 
-export function SearchUnits({ term, units, add }: { term: string; units: Unit[]; add: (u: Unit) => void }) {
+export function SearchUnits({
+  term,
+  units,
+  add,
+  offline,
+}: {
+  term: string;
+  offline: boolean;
+  units: Unit[];
+  add: (u: Unit) => void;
+}) {
   const [query, setQuery] = useState('');
   const [data, setData] = useState<Unit[]>([]);
   const [status, setStatus] = useState('');
@@ -29,7 +39,9 @@ export function SearchUnits({ term, units, add }: { term: string; units: Unit[];
   const [index, setIndex] = useState(0);
   const q = query.trim();
   useEffect(() => {
-    if (q.length < 2 || !term) return;
+    if (q.length < 2 || !term || offline) return;
+    setStatus('loading');
+    setData([]);
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
@@ -48,7 +60,7 @@ export function SearchUnits({ term, units, add }: { term: string; units: Unit[];
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term, q, retry]);
+  }, [term, q, retry, offline]);
   function change(value: string) {
     setQuery(value);
     if (value.trim() === q) return;
@@ -62,7 +74,7 @@ export function SearchUnits({ term, units, add }: { term: string; units: Unit[];
       change('');
     }
   }
-  const show = q.length >= 2;
+  const show = !offline && q.length >= 2;
   return (
     <div className="search-wrap">
       <div className="search">
@@ -77,6 +89,7 @@ export function SearchUnits({ term, units, add }: { term: string; units: Unit[];
           value={query}
           onChange={(e) => change(e.target.value)}
           onKeyDown={(e) => {
+            if (offline) return;
             if (e.key === 'Escape' && query) {
               change('');
               e.stopPropagation();
@@ -98,6 +111,11 @@ export function SearchUnits({ term, units, add }: { term: string; units: Unit[];
           <kbd>/</kbd>
         )}
       </div>
+      {offline && q && (
+        <div className="results" role="status">
+          <p>Live search is unavailable. Reconnect to find units.</p>
+        </div>
+      )}
       {show && (
         <div className="results" aria-live="polite">
           {(!term || status === 'loading') && (
@@ -168,6 +186,7 @@ type Props = {
   about: () => void;
   shortcuts: () => void;
   empty: boolean;
+  offline: boolean;
   refresh: () => void;
   drag: (e: DragEvent, f: Focus) => void;
   endDrag: () => void;
@@ -184,6 +203,7 @@ export function Units({
   about,
   shortcuts,
   empty,
+  offline,
   refresh,
   drag,
   endDrag,
@@ -192,7 +212,7 @@ export function Units({
   const remaining = units.flatMap((u) => visibleGroups(u, prefs)).filter((g) => !active(g)).length;
   return (
     <>
-      <SearchUnits term={term} units={units} add={add} />
+      <SearchUnits offline={offline} term={term} units={units} add={add} />
       <div className="unit-label">
         <BookOpen /> My units <span>{units.length}</span>
         {!!remaining && <small>{remaining} to choose</small>}

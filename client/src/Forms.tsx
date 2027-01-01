@@ -444,6 +444,8 @@ const toggles: Partial<Record<keyof Settings, string>> = {
   fit: 'Fit visible hours',
 };
 export function Preferences({
+  install,
+  updateApp,
   about,
   shortcuts,
   prefs,
@@ -453,6 +455,8 @@ export function Preferences({
   prefs: Settings;
   change: (p: Settings) => void;
   about: () => void;
+  install?: () => void;
+  updateApp?: () => void;
   shortcuts: () => void;
   close: () => void;
 }) {
@@ -482,6 +486,16 @@ export function Preferences({
       </label>
       <p>New units use this palette. Change individual colours in the unit menu.</p>
       <div className="settings-links">
+        {install && (
+          <Button variant="outline" onClick={install}>
+            Install Weekline
+          </Button>
+        )}
+        {updateApp && (
+          <Button variant="outline" onClick={updateApp}>
+            Update and reload
+          </Button>
+        )}
         <Button onClick={shortcuts}>
           <Keyboard />
           Keyboard shortcuts

@@ -53,6 +53,7 @@ import {
   termName,
   type Unit,
 } from './model';
+import { usePwa } from './pwa';
 import { Shortcuts } from './Shortcuts';
 import { Button, Colours, Icon, Item, Line, Menu, Modal, Tooltips } from './ui';
 import { Units } from './Units';
@@ -91,6 +92,7 @@ function useNarrow(width: number) {
 export default function App() {
   const [about, setAbout] = useState(onAboutPage);
   const store = usePlanner();
+  const pwa = usePwa();
   const { plan, prefs, book, term, commit, setPrefs, update } = store;
   const phone = useNarrow(660),
     tablet = useNarrow(960);
@@ -305,6 +307,7 @@ export default function App() {
     <Units
       key={plan.id}
       term={term}
+      offline={store.disconnected || (!term && store.offline)}
       units={plan.units}
       prefs={prefs}
       focus={focus}
@@ -416,9 +419,11 @@ export default function App() {
                   ? phone
                     ? 'S' + term[1] + ' ' + term.slice(-4)
                     : termName(term)
-                  : store.offline
-                    ? 'Unavailable'
-                    : 'Loading…'}
+                  : store.disconnected
+                    ? 'Offline'
+                    : store.offline
+                      ? 'Unavailable'
+                      : 'Loading…'}
                 <ChevronDown />
               </Button>
             }
@@ -631,13 +636,23 @@ export default function App() {
                 </Button>
               </div>
             )}
+            {pwa.update && store.saved && !panel && !focus && (
+              <div className="notice" role="status">
+                An update is ready.{' '}
+                <Button size="sm" onClick={pwa.update}>
+                  Update and reload
+                </Button>
+              </div>
+            )}
             {(!store.saved || alert) && (
               <div className="notice" role="alert">
                 {!store.saved
                   ? 'Local storage unavailable. New changes may not persist.'
-                  : store.offline
-                    ? 'Could not load semesters. Your plans are safe.'
-                    : store.status}
+                  : store.disconnected
+                    ? 'Offline. Saved plans are editable. Live search is unavailable.'
+                    : store.offline
+                      ? 'Could not load semesters. Your plans are safe.'
+                      : store.status}
                 <Button
                   size="sm"
                   onClick={() => {
@@ -786,6 +801,8 @@ export default function App() {
         )}
         {panel === 'settings' && (
           <Preferences
+            install={pwa.install}
+            updateApp={store.saved ? pwa.update : undefined}
             about={() => navigate(true)}
             shortcuts={() => show('shortcuts')}
             prefs={prefs}

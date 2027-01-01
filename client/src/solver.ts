@@ -81,7 +81,7 @@ export async function solve(plan: Plan, prefs: Settings, rules: Rules) {
   if (!candidates.length) throw Error('No activities to schedule. Add a unit or change your preferences.');
   const url = import.meta.env.VITE_AUTO_API_URL || (import.meta.env.PROD ? '/api/auto' : '');
   let result: number[] | undefined;
-  if (url && input.choices.every((g) => g.length)) {
+  if (url && navigator.onLine && input.choices.every((g) => g.length)) {
     try {
       const response = await fetch(url, {
         method: 'POST',

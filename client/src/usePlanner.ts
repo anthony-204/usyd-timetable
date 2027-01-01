@@ -8,6 +8,7 @@ type History = { past: Plan[]; future: Plan[] };
 export function usePlanner() {
   const [state, set] = useState(load);
   const [terms, setTerms] = useState<string[]>([]);
+  const [disconnected, setDisconnected] = useState(!navigator.onLine);
   const [offline, setOffline] = useState(false);
   const [saved, setSaved] = useState(true);
   const [retry, setRetry] = useState(0);
@@ -24,8 +25,23 @@ export function usePlanner() {
     setSaved(save(state));
   }, [state]);
   useEffect(() => {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', prefs.dark ? '#17191e' : '#ffffff');
     document.documentElement.dataset.theme = prefs.dark ? 'dark' : 'light';
   }, [prefs.dark]);
+  useEffect(() => {
+    function online() {
+      setDisconnected(false);
+      setRetry((v) => v + 1);
+      setRefresh((v) => v + 1);
+    }
+    const offline = () => setDisconnected(true);
+    window.addEventListener('online', online);
+    window.addEventListener('offline', offline);
+    return () => {
+      window.removeEventListener('online', online);
+      window.removeEventListener('offline', offline);
+    };
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     setOffline(false);
@@ -132,9 +148,13 @@ export function usePlanner() {
     book,
     prefs,
     setPrefs: (prefs: State['prefs']) => set((prev) => ({ ...prev, prefs })),
-    offline,
+    offline: disconnected || offline,
+    disconnected,
     saved,
-    retry: () => setRetry((v) => v + 1),
+    retry: () => {
+      setSaved(save(state));
+      setRetry((v) => v + 1);
+    },
     refresh: () => setRefresh((v) => v + 1),
     status,
     update,
