@@ -2,9 +2,9 @@
 
 A timetable planner for University of Sydney students. Search by code or name, compare classes on a weekly grid and keep several plans in the same browser.
 
-[Existing demo](https://notangles-usyd-static.vercel.app/) · [Sydney Timetable](https://timetable.sydney.edu.au/odd/timetable/#subjects)
+[Open Weekline](https://weekline-usyd.vercel.app/) · [Sydney Timetable](https://timetable.sydney.edu.au/odd/timetable/#subjects)
 
-The existing demo runs the earlier release. The screenshot uses illustrative units and times.
+The screenshot uses illustrative units and times.
 
 ![Weekline with four example units scheduled across five weekdays](docs/timetable.png)
 
@@ -15,7 +15,7 @@ The existing demo runs the earlier release. The screenshot uses illustrative uni
 - Set available days, hours, delivery preferences and breaks for Auto-timetable.
 - Export a PNG or a calendar file with Sydney daylight saving accounted for.
 
-Press `/` to search and `?` to see keyboard shortcuts. The About page explains the timetable data and includes an interactive clash example.
+Press `/` to search and `?` to see keyboard shortcuts. The [About page](https://weekline-usyd.vercel.app/about) explains the timetable data and includes an interactive clash example.
 
 ## installation and offline use
 
