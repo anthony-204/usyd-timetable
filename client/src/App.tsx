@@ -651,7 +651,7 @@ export default function App() {
                   : store.disconnected
                     ? 'Offline. Saved plans are editable. Live search is unavailable.'
                     : store.offline
-                      ? 'Could not load semesters. Your plans are safe.'
+                      ? 'Live timetable unavailable. You can still edit saved plans.'
                       : store.status}
                 <Button
                   size="sm"

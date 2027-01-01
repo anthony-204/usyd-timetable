@@ -532,6 +532,9 @@ kbd,
   border-top: 1px solid var(--border);
   padding: 1px 4px 6px;
 }
+.search-wrap:has(input:not(:placeholder-shown)) ~ .unit-list .empty {
+  display: none;
+}
 .empty {
   padding: 24px 10px;
   border-top: 1px solid var(--border);

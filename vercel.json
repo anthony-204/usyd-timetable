@@ -20,8 +20,7 @@
   ],
   "functions": {
     "api/auto.py": {
-      "maxDuration": 30,
-      "memory": 1024
+      "maxDuration": 30
     },
     "api/timetable/subjects.ts": {
       "maxDuration": 15

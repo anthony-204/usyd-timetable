@@ -89,11 +89,12 @@ export function SearchUnits({
           value={query}
           onChange={(e) => change(e.target.value)}
           onKeyDown={(e) => {
-            if (offline) return;
             if (e.key === 'Escape' && query) {
               change('');
               e.stopPropagation();
+              return;
             }
+            if (offline) return;
             if (e.key === 'Enter' && data[index]) pick(data[index]);
             if (['ArrowDown', 'ArrowUp'].includes(e.key) && data.length) {
               e.preventDefault();
