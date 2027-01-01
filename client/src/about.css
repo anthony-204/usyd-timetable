@@ -191,6 +191,8 @@
   margin: 0;
 }
 .example .segmented button {
+  min-width: 86px;
+  white-space: nowrap;
   padding-inline: 9px;
   font-size: 11px;
 }
