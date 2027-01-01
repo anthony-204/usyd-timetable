@@ -457,7 +457,7 @@ button.choice:hover {
     font-weight: 680;
   }
   .week {
-    grid-template-rows: 37px minmax(calc(45px * var(--hours) + 34px), 1fr);
+    grid-template-rows: 37px minmax(calc(44px * var(--hours) + 34px), 1fr);
   }
   .times span {
     font-size: 11px;

@@ -107,5 +107,6 @@ it('restores an event-only timetable when offline without suggesting a fresh sta
   expect(container.querySelector('.empty')).toBeNull();
   expect(container.querySelector('.block')?.textContent).toContain('Revision');
   expect(container.querySelector('[role=alert]')).toBeTruthy();
+  expect(container.querySelector('[role=alert]')?.textContent).toContain('Live timetable unavailable');
   expect(load()).toEqual(s);
 });

@@ -866,6 +866,11 @@ main {
 .preview:before {
   display: none;
 }
+.block.preview[data-drop] {
+  border-style: solid;
+  background: var(--wash);
+  box-shadow: 0 0 0 2px var(--rail);
+}
 .block.current {
   box-shadow: inset 0 0 0 2px var(--rail);
 }

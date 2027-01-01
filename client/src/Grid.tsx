@@ -152,7 +152,15 @@ export function Grid({ items, prefs, day, daily, focus, onClick, drag, drop, end
                       draggable={!b.preview}
                       onDragStart={(e) => drag(e, original)}
                       onDragEnd={endDrag}
+                      onDragEnter={(e) => {
+                        if (b.preview) e.currentTarget.dataset.drop = 'true';
+                      }}
+                      onDragLeave={(e) => {
+                        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                          delete e.currentTarget.dataset.drop;
+                      }}
                       onDrop={(e) => {
+                        delete e.currentTarget.dataset.drop;
                         if (b.preview) {
                           e.preventDefault();
                           e.stopPropagation();
