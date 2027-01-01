@@ -42,6 +42,8 @@ npm run build
 npm run preview
 ```
 
+GitHub Actions checks the planner and solver on pull requests and pushes to `main`. Vercel automatically deploys `main` to [weekline-usyd.vercel.app](https://weekline-usyd.vercel.app/).
+
 ## architecture
 
 Vite serves the React and TypeScript client and proxies live searches to the public Sydney Timetable draft schedule. The production output is in `client/dist`. Vercel serves the same proxy under `api/timetable` and runs the Python OR-Tools solver at `/api/auto`. A browser solver handles local development and service outages. The interface uses shadcn/ui components adapted with Radix, Lucide and Inter.
