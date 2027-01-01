@@ -1,0 +1,26 @@
+{
+  "functions": {
+    "source": "functions"
+  },
+  "hosting": {
+    "public": "../client/dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/api/timetable/subjects",
+        "function": "timetableSubjects"
+      },
+      {
+        "source": "/api/auto",
+        "function": {
+          "functionId": "auto_timetable",
+          "codebase": "solver"
+        }
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

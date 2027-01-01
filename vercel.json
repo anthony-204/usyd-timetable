@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd client && npm install --legacy-peer-deps && npm run build",
+  "outputDirectory": "client/dist",
+  "installCommand": "npm install",
+  "framework": null,
+  "rewrites": [
+    { "source": "/api/timetable/subjects", "destination": "/api/timetable/subjects" },
+    { "source": "/api/auto", "destination": "/api/auto" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+  "functions": {
+    "api/auto.py": {
+      "maxDuration": 30,
+      "memory": 1024
+    },
+    "api/timetable/subjects.ts": {
+      "maxDuration": 15
+    }
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+.vercel/
+__pycache__/
+.venv/
+*.log
+*.local
+*.pem
+*.key
+.DS_Store
+.checks/
+firebase/functions/lib/
+firebase/.firebase/

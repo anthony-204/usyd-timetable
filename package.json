@@ -1,0 +1,17 @@
+{
+  "name": "notangles-usyd-static",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static USYD timetable planner with serverless auto-timetabler for Vercel/Firebase",
+  "scripts": {
+    "dev": "cd client && npm install --legacy-peer-deps && npm start",
+    "test": "cd client && npm test",
+    "lint": "cd client && npm run lint",
+    "typecheck": "cd client && npm run typecheck",
+    "build": "cd client && npm install --legacy-peer-deps && npm run build",
+    "preview": "cd client && npm run serve"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30"
+  }
+}

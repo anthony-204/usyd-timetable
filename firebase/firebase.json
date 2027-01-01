@@ -1,0 +1,36 @@
+{
+  "hosting": {
+    "public": "client/dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "/api/timetable/subjects",
+        "function": "timetableSubjects"
+      },
+      {
+        "source": "/api/auto",
+        "function": {
+          "functionId": "auto_timetable",
+          "codebase": "solver"
+        }
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local"]
+    },
+    {
+      "source": "solver",
+      "codebase": "solver",
+      "runtime": "python311",
+      "ignore": ["env", ".git", "firebase-debug.log", "firebase-debug.*.log", "*.local"]
+    }
+  ]
+}
