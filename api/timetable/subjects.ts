@@ -6,6 +6,7 @@ export default async function handler(
   res: ServerResponse,
 ) {
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json");
   if (req.method !== "GET") {
     res.writeHead(405).end();

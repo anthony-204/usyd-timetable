@@ -1,17 +1,21 @@
 {
-  "name": "notangles-usyd-static",
+  "name": "weekline",
   "private": true,
   "version": "1.0.0",
-  "description": "Static USYD timetable planner with serverless auto-timetabler for Vercel/Firebase",
+  "description": "A timetable planner for University of Sydney students.",
   "scripts": {
-    "dev": "cd client && npm install --legacy-peer-deps && npm start",
+    "dev": "npm --prefix client start",
     "test": "cd client && npm test",
     "lint": "cd client && npm run lint",
     "typecheck": "cd client && npm run typecheck",
-    "build": "cd client && npm install --legacy-peer-deps && npm run build",
-    "preview": "cd client && npm run serve"
+    "build": "npm --prefix client run build",
+    "preview": "cd client && npm run serve",
+    "postinstall": "npm ci --prefix client"
   },
   "devDependencies": {
     "@types/node": "22.15.30"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

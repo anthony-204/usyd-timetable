@@ -2,7 +2,6 @@ from http.server import BaseHTTPRequestHandler
 import json
 import os
 import sys
-import traceback
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -28,10 +27,9 @@ class handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', str(len(data)))
             self.end_headers()
             self.wfile.write(data)
-        except Exception as error:  # noqa: BLE001
-            traceback.print_exc()
-            message = json.dumps({'error': str(error)}).encode('utf-8')
-            self.send_response(500)
+        except (KeyError, TypeError, ValueError, IndexError):
+            message = b'{"error":"Invalid timetable constraints"}'
+            self.send_response(400)
             self._cors()
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(message)))
@@ -39,6 +37,7 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(message)
 
     def _cors(self):
+        self.send_header('Cache-Control', 'no-store')
         self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')

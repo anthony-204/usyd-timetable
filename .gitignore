@@ -12,5 +12,3 @@ __pycache__/
 *.key
 .DS_Store
 .checks/
-firebase/functions/lib/
-firebase/.firebase/

@@ -90,7 +90,7 @@ export function ics(plan: Plan, prefs: Settings, customWeeks = teachingMondays(p
 }
 export function save(blob: Blob, file: string) {
   const link = document.createElement('a');
-  link.download = 'usyd-timetable.' + file;
+  link.download = 'weekline.' + file;
   link.href = URL.createObjectURL(blob);
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);

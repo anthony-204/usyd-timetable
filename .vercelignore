@@ -1,0 +1,13 @@
+AGENTS.md
+.checks
+.git
+.github
+node_modules
+client/node_modules
+client/dist
+.env*
+**/.env*
+**/__pycache__
+docs
+tests
+*.log
