@@ -32,6 +32,7 @@ import {
 import { type DragEvent, useEffect, useRef, useState } from 'react';
 
 import { picture } from './calendar';
+import { sharedEvent } from './eventLinks';
 import { Actions, AutoForm, blankEvent, CalendarForm, EventForm, Options, Preferences } from './Forms';
 import { Grid } from './Grid';
 import {
@@ -51,7 +52,6 @@ import {
   termName,
   type Unit,
 } from './model';
-import { sharedEvent } from './storage';
 import { Button, Colours, Icon, Item, Line, Menu, Modal, Tooltips } from './ui';
 import { Units } from './Units';
 import { usePlanner } from './usePlanner';

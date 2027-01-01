@@ -2,6 +2,7 @@ import { Check, Copy, Link, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import { ics, save } from './calendar';
+import { eventLink } from './eventLinks';
 import {
   active,
   blocks,
@@ -22,7 +23,6 @@ import {
   teachingMondays,
 } from './model';
 import { defaults, solve } from './solver';
-import { eventLink } from './storage';
 import { search, unitsFor } from './sydney';
 import { Button, Colours, Icon, Modal, Toggle } from './ui';
 

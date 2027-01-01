@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { bounds, ics, instant } from './calendar';
+import { eventLink, sharedEvent } from './eventLinks';
 import { blocks, choose, clash, conflicts, emptyPlan, type Plan, position, settings, type Slot } from './model';
 import { defaults, solve } from './solver';
-import { eventLink, load, migrate, sharedEvent, storageKey } from './storage';
+import { load, save, storageKey } from './storage';
 import { refreshUnit, type Subject, unitsFor } from './sydney';
 
 const common = {
@@ -89,39 +90,50 @@ describe('solver', () => {
     expect(picked.units[0].groups[0].selected).toBe(one.id);
   });
 });
-describe('legacy and saved data', () => {
-  it('preserves multiple plans, primary, selected section, settings, colours and events', () => {
-    const period = { time: { day: 1, start: 9.5, end: 10 }, locations: ['Hall'] };
-    const c = { classNo: one.id + '-P1', section: '01-P1', periods: [period], status: 'Open' };
-    const t = {
-      id: 'one',
-      isPrimary: false,
-      name: 'Plan A',
-      assignedColors: { TEST1001: '#aabbcc' },
-      selectedCourses: [{ code: unit.code, name: unit.name, activities: { Tutorial: [c] } }],
-      selectedClasses: { TEST1001: { Tutorial: c } },
-      createdEvents: {
-        event: { ...period, event: { name: 'Study', location: 'Cafe', description: '', color: 'default-2' } },
+describe('Weekline storage', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+  it('saves the current plan, primary plan, classes, events, colours and preferences together', () => {
+    const other = emptyPlan('Other');
+    const state = {
+      term: 'S1C2027',
+      books: {
+        S1C2027: {
+          primary: other.id,
+          current: picked.id,
+          plans: [other, { ...picked, events: [event], units: [{ ...picked.units[0], colour: '#aabbcc' }] }],
+        },
       },
+      prefs: { ...settings, dark: true, compact: true },
     };
-    const old = { isDarkMode: true, timetables: { S1C2027: [t, { ...t, id: 'two', isPrimary: true }] } };
-    const data = migrate(old);
-    const book = data.books.S1C2027;
-    expect(book.current).toBe('two');
-    expect(book.plans).toHaveLength(2);
-    expect(data.prefs.dark).toBe(true);
-    expect(book.plans[0].events[0].start).toBe(570);
-    expect(refreshUnit(book.plans[0].units[0], unit)).toMatchObject({
+    expect(save(state)).toBe(true);
+    expect(load()).toEqual(state);
+    expect(JSON.parse(localStorage.getItem('weekline.v1')!)).toEqual(state);
+    expect(refreshUnit(state.books.S1C2027.plans[1].units[0], unit)).toMatchObject({
       colour: '#aabbcc',
       groups: [{ selected: one.id }],
     });
-    localStorage.setItem('data', JSON.stringify(old));
-    localStorage.setItem(storageKey, JSON.stringify(data));
-    expect(load()).toEqual(data);
-    expect(JSON.parse(localStorage.getItem('data')!)).toEqual(old);
-    localStorage.clear();
   });
-  it('accepts old event paths, Unicode links and rejects invalid dates or times', () => {
+  it('only reads its own key on a fresh visit', () => {
+    const get = vi.spyOn(localStorage, 'getItem');
+    const fresh = load();
+    expect(get.mock.calls).toEqual([[storageKey]]);
+    expect(fresh.books[fresh.term].plans[0].units).toEqual([]);
+  });
+  it('starts safely with unreadable data and reports failed writes', () => {
+    localStorage.setItem(storageKey, '{');
+    const state = load();
+    expect(state.term).toBe('pending');
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw Error('Storage unavailable');
+    });
+    expect(save(state)).toBe(false);
+  });
+});
+describe('event links', () => {
+  it('round trips Unicode and rejects invalid links or times', () => {
     const path = new URL(eventLink(event)).pathname;
     expect(sharedEvent(path)?.title).toBe(event.title);
     expect(sharedEvent('/event/invalid')).toBeUndefined();

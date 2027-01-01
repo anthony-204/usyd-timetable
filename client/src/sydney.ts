@@ -134,11 +134,8 @@ export function refreshUnit(unit: Unit, fresh: Unit): Unit {
   const groups = fresh.groups.map((group) => {
     const prev = unit.groups.find((g) => g.name === group.name);
     if (!prev?.selected) return group;
-    const id = prev.selected.replace(/-P\d+$/i, '');
-    const match =
-      group.options.find((o) => o.id === id) ?? (unit.legacy ? group.options.find((o) => o.section === id) : undefined);
-    if (!match) throw Error('A saved class has changed');
-    return { ...group, selected: match.id };
+    if (!group.options.some((o) => o.id === prev.selected)) throw Error('A saved class has changed');
+    return { ...group, selected: prev.selected };
   });
   if (unit.groups.some((g) => g.selected && !groups.some((n) => n.name === g.name)))
     throw Error('A saved group has changed');

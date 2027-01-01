@@ -1,20 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { type Book, emptyPlan, newBook, type Plan, type State } from './model';
-import { load, storageKey } from './storage';
+import { load, save } from './storage';
 import { discover, refreshUnit, search, unitsFor } from './sydney';
 
 type History = { past: Plan[]; future: Plan[] };
-function initial(): State {
-  const state = load();
-  if (!state.term) {
-    state.term = 'pending';
-    state.books.pending ??= newBook();
-  }
-  return state;
-}
 export function usePlanner() {
-  const [state, set] = useState(initial);
+  const [state, set] = useState(load);
   const [terms, setTerms] = useState<string[]>([]);
   const [offline, setOffline] = useState(false);
   const [saved, setSaved] = useState(true);
@@ -29,12 +21,7 @@ export function usePlanner() {
   if (!histories.current.has(key)) histories.current.set(key, { past: [], future: [] });
   const history = histories.current.get(key)!;
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      setSaved(true);
-    } catch {
-      setSaved(false);
-    }
+    setSaved(save(state));
   }, [state]);
   useEffect(() => {
     document.documentElement.dataset.theme = prefs.dark ? 'dark' : 'light';
@@ -79,7 +66,7 @@ export function usePlanner() {
       return;
     }
     if (requested.current === token) return;
-    if (!requested.current && !plan.units.some((u) => u.legacy) && !refreshId && history.past.length) {
+    if (!requested.current && !refreshId && history.past.length) {
       requested.current = token;
       return;
     }

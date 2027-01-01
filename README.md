@@ -42,6 +42,6 @@ To test the Python solver separately, use a Python 3.12 virtual environment with
 
 This unofficial planner does not enrol students or reserve places. Draft classes can change. Check the University timetable before making decisions. Plans and preferences stay in browser storage. Unit lookups use the public schedule, and the solver receives anonymous scheduling constraints. No timetable dataset is distributed.
 
-Adapted from [DevSoc UNSW’s Notangles](https://github.com/devsoc-unsw/notangles). This product includes software developed by DevSoc UNSW. Changes include USYD data integration, the planner interface, date-aware scheduling, local storage migration and exports.
+Adapted from [DevSoc UNSW’s Notangles](https://github.com/devsoc-unsw/notangles). This product includes software developed by DevSoc UNSW. Changes include USYD data integration, the planner interface, date-aware scheduling, local autosave and exports.
 
 See the [original licence and non-commercial extension](LICENSE), [GNU AGPL v3](AGPL-3.0.txt) and [notices](NOTICE.md).
