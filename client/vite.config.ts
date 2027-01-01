@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config';
 
 import handler from '../api/timetable/subjects';
 import { licences } from './licences';
+import { pages } from './pages';
 
 function timetable(server: PreviewServer | ViteDevServer) {
   server.middlewares.use('/api/timetable/subjects', handler);
@@ -14,6 +15,7 @@ export default defineConfig({
     react(),
     { name: 'sydney-timetable', configureServer: timetable, configurePreviewServer: timetable },
     licences(),
+    pages(process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : ''),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

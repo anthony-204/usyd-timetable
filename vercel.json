@@ -6,6 +6,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
       "source": "/api/timetable/subjects",
       "destination": "/api/timetable/subjects"
     },

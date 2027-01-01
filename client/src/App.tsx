@@ -273,6 +273,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     document.title = about ? 'About Weekline · USYD timetable planner' : 'Weekline · USYD timetable planner';
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]');
+    if (canonical) canonical.href = new URL(about ? '/about' : '/', canonical.href).href;
     if (about) document.querySelector<HTMLElement>('.about-page h1')?.focus();
   }, [about]);
   useEffect(() => {
